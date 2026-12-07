@@ -9,15 +9,14 @@ using std::string;
 namespace myGame {
 
 	class Screen;
+	class Window;
+	class Texture;
 
 	class Game {
 	private:
 		const string fontPath = "./assets/fonts/monogram.ttf";
-		SDL_Window* window;
-		SDL_Renderer* renderer;
-		TTF_Font* font;
-		SDL_Texture* loadingTexture;
-		SDL_Texture* background = nullptr;
+		Window* window;
+		Texture* background = nullptr;
 		Camera camera;
 		Screen* screen;
 		Data data;
