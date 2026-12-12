@@ -8,10 +8,9 @@
 #include <stdexcept>
 
 namespace myGame {
-	MapData::MapData(const Data& data) : data{ data }, winZone(0, 0, 0, 0), loaded(false) {}
-	void MapData::loadLevel(const int lvl)
+	MapData::MapData() : winZone(0, 0, 0, 0), loaded(false), player{ 0, 0 }, height{ 0 }, width{ 0 } {}
+	void MapData::loadLevel(const std::string path)
 	{
-		string path = data.maps.place + std::to_string(lvl) + ".tmx";
 		tinyxml2::XMLDocument doc;
 		if (doc.LoadFile(path.c_str()) != tinyxml2::XML_SUCCESS) {
 			throw std::runtime_error("Failed read width/height data");

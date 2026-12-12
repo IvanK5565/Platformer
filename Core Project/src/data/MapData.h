@@ -1,23 +1,22 @@
 #pragma once
-#include "Entity.h"
-#include "../entities/Player.h"
-#include <SDL_Image.h>
+#include "Collide.h"
+#include <SDL.h>
+#include <string>
 #include <vector>
-#include <memory>
 
 namespace myGame {
-	struct MapData {
+	class MapData {
+	public:
 		int width, height;
 		std::vector<std::vector<int>> tileNums;
 		CollidesList walls;
 		std::vector<SDL_Point> enemies;
 		SDL_Point player;
 		Rectangle winZone;
-		const Data& data;
 		bool loaded;
 
-		MapData(const Data&);
-		void loadLevel(const int);
+		MapData();
+		void loadLevel(const std::string);
 		size_t enemyCount();
 	};
 }

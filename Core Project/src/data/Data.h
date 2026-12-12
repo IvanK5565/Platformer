@@ -1,5 +1,7 @@
 #pragma once
+#include "MapData.h"
 #include <string>
+#include <vector>
 
 namespace myGame {
 	struct TilesData {
@@ -41,6 +43,7 @@ namespace myGame {
 		MenuData menu;
 		MapsData maps;
 		std::string backgroundPath;
+		std::vector<MapData> levels;
 
 		void loadFrom(const std::string& path);
 	};

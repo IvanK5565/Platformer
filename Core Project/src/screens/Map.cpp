@@ -9,9 +9,8 @@
 
 namespace myGame {
 	Map::Map(Game *game, const Data& data, SDL_Renderer* renderer)
-		: Screen(game, data, renderer), tiles{}, curLvl(1), endgame{ false }, alfa{ 0 }, mapData{ data } {
+		: Screen(game, data, renderer), tiles{}, curLvl(0), endgame{ false }, alfa{ 0 } {
 		loadTextures(renderer, data);
-		mapData.loadLevel(curLvl);
 		createLevel();
 	}
 	Map::~Map() {
@@ -28,10 +27,10 @@ namespace myGame {
 
 	void Map::render(Camera& camera, SDL_Renderer* renderer) {
 		SDL_Rect pos = { 0,0,32,32 };
-		const auto& tileNums = mapData.tileNums;
-		for (size_t i = 0; i < mapData.height; i++)
+		const auto& tileNums = mapData().tileNums;
+		for (size_t i = 0; i < mapData().height; i++)
 		{
-			for (size_t j = 0; j < mapData.width; j++)
+			for (size_t j = 0; j < mapData().width; j++)
 			{
 				if (tileNums[i][j] < 0) {
 					continue;
@@ -95,7 +94,7 @@ namespace myGame {
 			endgame = true;
 			endGameTexture = deathScreen;
 		}
-		else if (player->getHitBox().checkCollision(mapData.winZone) && enemiesAlive == 0) {
+		else if (player->getHitBox().checkCollision(mapData().winZone) && enemiesAlive == 0) {
 			//WIN
 			if (nextLevel()) {
 				endgame = true;
@@ -106,7 +105,7 @@ namespace myGame {
 
 	SDL_Rect Map::getRect()
 	{
-		return SDL_Rect{ 0,0, mapData.width * 32, mapData.height * 32 };
+		return SDL_Rect{ 0,0, mapData().width * 32, mapData().height * 32 };
 	}
 	SDL_Point Map::getFocus()
 	{
@@ -134,38 +133,42 @@ namespace myGame {
 			std::cout << entry.path() << std::endl;
 		}
 #endif // DEBUG
+		return true;
 	}
 
 	bool Map::createLevel()
 	{
 		enemies.clear();
 
-		int x = mapData.player.x;
-		int y = mapData.player.y;
-		player.emplace(x, y, data.player, mapData.walls, enemies, renderer);
+		int x = mapData().player.x;
+		int y = mapData().player.y;
+		player.emplace(x, y, data.player, mapData().walls, enemies, renderer);
 
-		for (auto enemy : mapData.enemies) {
-			enemies.push_back(std::make_unique<Enemy>(enemy.x, enemy.y, data.bandit[rand() % 2], mapData.walls, &*player, renderer));
+		for (auto enemy : mapData().enemies) {
+			enemies.push_back(std::make_unique<Enemy>(enemy.x, enemy.y, data.bandit[rand() % 2], mapData().walls, &*player, renderer));
 		}
 		return true;
 	}
 	
 	bool Map::nextLevel()
 	{
-		curLvl++;
-		if (curLvl > data.maps.count) {
+		if (curLvl + 1 >= data.levels.size()) {
 			//game->setNewScreen(new MainMenu(game, data, renderer));
 			return true;
 		}
 
-		mapData.loadLevel(curLvl);
+		++curLvl;
 		createLevel();
 		return false;
 	}
 	void Map::restart()
 	{
-		curLvl = 1;
-		mapData.loadLevel(curLvl);
+		curLvl = 0;
 		createLevel();
+	}
+
+	const MapData& Map::mapData()
+	{
+		return data.levels[curLvl];
 	}
 }

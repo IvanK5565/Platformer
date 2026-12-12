@@ -76,6 +76,7 @@ namespace myGame {
 		catch (const std::exception& e)
 		{
 			fprintf(stderr, "%s\n", e.what());
+			_quit = true;
 		}
 
 		background = loadTexture(renderer, data.backgroundPath);

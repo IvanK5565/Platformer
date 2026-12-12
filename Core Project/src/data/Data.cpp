@@ -1,7 +1,16 @@
 #include "Data.h"
+#include "MapData.h"
 #include "tinyxml2.h"
+#include <algorithm>
+#include <charconv>
+#ifdef _DEBUG
+#include <iostream>
+#endif
 #include <stdexcept>
 #include <utility>
+#include <filesystem>
+
+namespace fs = std::filesystem;
 
 namespace {
 	using tinyxml2::XMLElement, tinyxml2::XMLDocument, tinyxml2::XML_SUCCESS;
@@ -128,5 +137,42 @@ namespace myGame {
 			throw std::runtime_error("Invalid game configuration: " + path);
 		}
 		*this = std::move(parsed);
+
+		std::vector<int> levelNumbers;
+
+		for (const auto& entry : std::filesystem::directory_iterator(maps.place)) {
+			const auto& path = entry.path();
+			if (!entry.is_regular_file() || path.extension() != ".tmx")
+				continue;
+
+			const std::string name = path.stem().string();
+			const char* end = name.data() + name.size();
+			int level = 0;
+			const auto [ptr, ec] = std::from_chars(name.data(), end, level);
+
+			if (ec == std::errc{} && ptr == end && level > 0)
+				levelNumbers.push_back(level);
+		}
+
+		std::ranges::sort(levelNumbers);
+		levels.reserve(levelNumbers.size());
+
+		for (int levelNumber : levelNumbers) {
+			auto& level = levels.emplace_back();
+			const auto path = std::filesystem::path(maps.place)
+				/ (std::to_string(levelNumber) + ".tmx");
+			level.loadLevel(path.string());
+#ifdef _DEBUG
+			if (level.loaded) {
+				std::clog << "Loaded map: " << path.string() << '\n';
+			}
+#endif
+		}
+		if (maps.count <= 0 ||
+			levels.size() != static_cast<std::size_t>(maps.count)) {
+			throw std::runtime_error(
+				"Expected " + std::to_string(maps.count) +
+				" maps, loaded " + std::to_string(levels.size()));
+		}
 	}
 }

@@ -27,7 +27,6 @@ namespace myGame {
 		SDL_Texture* endGameTexture;
 		bool endgame;
 		Uint16 alfa;
-		MapData mapData;
 	public:
 		std::string error;
 		bool isError;
@@ -43,5 +42,6 @@ namespace myGame {
 		bool createLevel();
 		bool nextLevel();
 		void restart();
+		const MapData& mapData();
 	};
 }
