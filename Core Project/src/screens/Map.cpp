@@ -5,45 +5,33 @@
 #include "StringUtils.h"
 #include "Enemy.h"
 #include "tinyxml2.h"
-
-namespace {
-	using tinyxml2::XMLElement, tinyxml2::XMLDocument, tinyxml2::XML_NO_ATTRIBUTE;
-}
+#include <algorithm>
 
 namespace myGame {
-	Map::Map(Game *game, Data* data, SDL_Renderer* renderer)
-		: Screen(game, data, renderer), player(0), tileNums{ nullptr }, tiles{}, winZone(0,0,0,0), curLvl(1), enemyCount(0), endgame{ false }, alfa{ 0 } {
+	Map::Map(Game *game, const Data& data, SDL_Renderer* renderer)
+		: Screen(game, data, renderer), tiles{}, curLvl(1), endgame{ false }, alfa{ 0 }, mapData{ data } {
 		loadTextures(renderer, data);
-		loadMapData();
+		mapData.loadLevel(curLvl);
+		createLevel();
 	}
 	Map::~Map() {
-		for (size_t i = 0; i < height; i++)
-		{
-			delete[] tileNums[i];
-		}
-		delete[] tileNums;
-
-		for (size_t i = 0; i < walls.size(); i++)
-		{
-			delete walls[i];
-		}
+		// TODO: remove raw sdl
 		for (size_t i = 0; i < tiles.size(); i++)
 		{
 			SDL_DestroyTexture(tiles[i]);
 		}
-		for (size_t i = 0; i < enemies.size(); i++)
-		{
-			delete enemies[i];
-		}
+		enemies.clear();
 		SDL_DestroyTexture(deathScreen);
 		SDL_DestroyTexture(winScreen);
-		delete player;
+		player.reset();
 	}
+
 	void Map::render(Camera& camera, SDL_Renderer* renderer) {
 		SDL_Rect pos = { 0,0,32,32 };
-		for (size_t i = 0; i < height; i++)
+		const auto& tileNums = mapData.tileNums;
+		for (size_t i = 0; i < mapData.height; i++)
 		{
-			for (size_t j = 0; j < width; j++)
+			for (size_t j = 0; j < mapData.width; j++)
 			{
 				if (tileNums[i][j] < 0) {
 					continue;
@@ -67,7 +55,7 @@ namespace myGame {
 
 		player->render(camera, renderer);
 
-		for (Entity* enemy : enemies) {
+		for (const auto& enemy : enemies) {
 			enemy->render(camera, renderer);
 		}
 
@@ -89,11 +77,11 @@ namespace myGame {
 			return;
 		}
 		player->act(delay);
-		enemyCount = 0;
-		for (Entity* enemy : enemies) {
+		int enemiesAlive= 0;
+		for (const auto& enemy : enemies) {
 			enemy->act(delay);
 			if (!enemy->isDead()) {
-				enemyCount++;
+				enemiesAlive++;
 			}
 		}
 		if (endgame) {
@@ -107,7 +95,7 @@ namespace myGame {
 			endgame = true;
 			endGameTexture = deathScreen;
 		}
-		else if (player->getHitBox().checkCollision(winZone) && enemyCount == 0) {
+		else if (player->getHitBox().checkCollision(mapData.winZone) && enemiesAlive == 0) {
 			//WIN
 			if (nextLevel()) {
 				endgame = true;
@@ -118,25 +106,26 @@ namespace myGame {
 
 	SDL_Rect Map::getRect()
 	{
-		return SDL_Rect{ 0,0,width * 32,height * 32 };
+		return SDL_Rect{ 0,0, mapData.width * 32, mapData.height * 32 };
 	}
 	SDL_Point Map::getFocus()
 	{
 		return player->getFocus();
 	}
-	bool Map::loadTextures(SDL_Renderer* renderer, Data* data) {
-		string folder = data->tiles.place;
-		for (int i = 0; i < data->tiles.count; i++) {
+
+	bool Map::loadTextures(SDL_Renderer* renderer, const Data& data) {
+		string folder = data.tiles.place;
+		for (int i = 0; i < data.tiles.count; i++) {
 			string nameFile = "";
 			if (i < 10) nameFile = "0";
-			nameFile += std::to_string(i) + "." + data->tiles.type;
+			nameFile += std::to_string(i) + "." + data.tiles.type;
 
 			SDL_Texture* newTexture = loadTexture(renderer, folder + nameFile);
 			if (newTexture == NULL) return false;
 			tiles.push_back(newTexture);
 		}
-		deathScreen = loadTexture(renderer, data->maps.deadPath);
-		winScreen = loadTexture(renderer, data->maps.winPath);
+		deathScreen = loadTexture(renderer, data.maps.deadPath);
+		winScreen = loadTexture(renderer, data.maps.winPath);
 		SDL_SetTextureBlendMode(deathScreen, SDL_BLENDMODE_BLEND);
 		SDL_SetTextureBlendMode(winScreen, SDL_BLENDMODE_BLEND);
 
@@ -146,140 +135,37 @@ namespace myGame {
 		}
 #endif // DEBUG
 	}
-	bool Map::loadMapData()
+
+	bool Map::createLevel()
 	{
-		string path = data->maps.place + std::to_string(curLvl) + ".tmx";
-		XMLDocument doc;
-		doc.LoadFile(path.c_str());
-		XMLElement* map = doc.FirstChildElement("map");
-		map->QueryIntAttribute("width", &width);
-		map->QueryIntAttribute("height", &height);
-		if (width == 0 || height == 0) {
-			isError = true;
-			error = "Failed read width/height data";
+		enemies.clear();
+
+		int x = mapData.player.x;
+		int y = mapData.player.y;
+		player.emplace(x, y, data.player, mapData.walls, enemies, renderer);
+
+		for (auto enemy : mapData.enemies) {
+			enemies.push_back(std::make_unique<Enemy>(enemy.x, enemy.y, data.bandit[rand() % 2], mapData.walls, &*player, renderer));
 		}
-		else {
-			tileNums = new int* [height];
-			for (size_t i = 0; i < height; i++)
-			{
-				tileNums[i] = new int[width];
-			}
-			if (!enemies.empty()) {
-				for (Entity* enemy : enemies) {
-					delete enemy;
-				}
-			}
-			if (!walls.empty()) {
-				for (Collide* wall : walls) {
-					delete wall;
-				}
-			}
-			enemies.clear();
-			walls.clear();
-			loadTiles(map->FirstChildElement("layer"));
-			loadObjects(map->FirstChildElement("objectgroup"), data, renderer);
-		}
-		return false;
+		return true;
 	}
+	
 	bool Map::nextLevel()
 	{
 		curLvl++;
-		if (curLvl > data->maps.count) {
+		if (curLvl > data.maps.count) {
 			//game->setNewScreen(new MainMenu(game, data, renderer));
 			return true;
 		}
 
-		if (tileNums != nullptr) {
-			for (size_t i = 0; i < height; i++)
-			{
-				if (tileNums != nullptr)
-					delete[] tileNums[i];
-			}
-			delete[] tileNums;
-		}
-
-		loadMapData();
+		mapData.loadLevel(curLvl);
+		createLevel();
 		return false;
 	}
 	void Map::restart()
 	{
 		curLvl = 1;
-		loadMapData();
-	}
-	bool Map::loadTiles(XMLElement* layer) {
-		string data = layer->FirstChildElement("data")->GetText();
-		if (data.empty()) return false;
-		data = trim(data);
-		vector<string> lines;
-		split(data, lines, 10);
-		if (lines.size() != height) return false;
-		vector<string> buf;
-		for (size_t i = 0; i < height; i++) {
-			split(lines[i], buf, ',');
-			if (buf.size() < width) return false;
-			for (int j = 0; j < width; j++) {
-				tileNums[i][j] = stoi(buf[j]) - 1;
-			}
-			bool a = 0;
-		}
-#ifdef DEBUG
-		for (size_t i = 0; i < height; i++)
-		{
-			for (size_t j = 0; j < width; j++)
-			{
-				printf("%2d, ", tileNums[i][j]);
-			}
-			printf("\n");
-		}
-#endif // DEBUG
-
-		return true;
-	}
-	bool Map::loadObjects(XMLElement* objectgroup, Data* data, SDL_Renderer* r)
-	{
-		XMLElement* element = objectgroup->FirstChildElement("object");
-		if (element == NULL) return false;
-		while (element != NULL) {
-			int x = 0, y = 0;
-			string type = element->Attribute("type");
-			if (type.empty()) return false;
-
-			if (element->QueryIntAttribute("x", &x) == XML_NO_ATTRIBUTE) return false;
-			if (element->QueryIntAttribute("y", &y) == XML_NO_ATTRIBUTE) return false;
-
-			if (type == "rect") {
-				int w = 0, h = 0;
-				if (element->QueryIntAttribute("width", &w) == XML_NO_ATTRIBUTE) return false;
-				if (element->QueryIntAttribute("height", &h) == XML_NO_ATTRIBUTE) return false;
-
-				walls.push_back(new Rectangle(x, y, w, h));
-			}
-			else if (type == "triangle")
-			{
-				string name = element->Attribute("name");
-				if (name == "right")
-					walls.push_back(new RightTriangle(x, y - RightTriangle::SIDE));
-				else
-					walls.push_back(new LeftTriangle(x, y));
-
-			}
-			else if (type == "playerSpawn")
-			{
-				player = new Player(x, y, &data->player, walls, enemies, r);
-			}
-			else if (type == "enemy")  {
-				enemies.push_back(new Enemy(x, y, &data->bandit[rand() % 2], walls, player, r));
-				enemyCount++;
-			}
-			else if(type == "win") {
-				int w = 0, h = 0;
-				if (element->QueryIntAttribute("width", &w) == XML_NO_ATTRIBUTE) return false;
-				if (element->QueryIntAttribute("height", &h) == XML_NO_ATTRIBUTE) return false;
-
-				winZone = Rectangle(x, y, w, h);
-			}
-			element = element->NextSiblingElement("object");
-		}
-		return true;
+		mapData.loadLevel(curLvl);
+		createLevel();
 	}
 }

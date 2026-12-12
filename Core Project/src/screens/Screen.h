@@ -18,8 +18,8 @@ namespace myGame {
 	class Screen : public Drawable {
 	protected:
 		Game *game;
-		Data* data;
+		const Data& data;
 		SDL_Renderer* renderer;
-		Screen(Game* _game, Data* data, SDL_Renderer* r) : game(_game), data(data), renderer(r) {}
+		Screen(Game* _game, const Data& data, SDL_Renderer* r) : game(_game), data(data), renderer(r) {}
 	};
 }

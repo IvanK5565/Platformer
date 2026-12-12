@@ -7,13 +7,13 @@
 namespace myGame {
 	//State
 
-	State::State(Entity* e, int _w, int _h, StateData* data, string type, SDL_Renderer* r) :
+	State::State(Entity* e, int _w, int _h, const StateData& data, string type, SDL_Renderer* r) :
 		entity{ e }, frames{}, currentFrame{ 0 }, timer{ 0 }, flip{ SDL_FLIP_NONE }, w{ _w }, h{ _h }
 	{
-		for (int i = 0; i < data->count; i++) {
+		for (int i = 0; i < data.count; i++) {
 			string name = i < 10 ? "0" : "";
 			name += std::to_string(i) + "." + type;
-			SDL_Texture* buf = loadTexture(r, data->place + name);
+			SDL_Texture* buf = loadTexture(r, data.place + name);
 			if (buf == NULL) {
 				printf("Error state loading!\n");
 				getError();

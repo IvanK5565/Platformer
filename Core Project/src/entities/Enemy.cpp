@@ -1,17 +1,17 @@
 #include "Enemy.h"
 
 namespace myGame {
-  Enemy::Enemy(int x, int y, EntityData* data, vector<Collide*>& ground, Player* player, SDL_Renderer* r)
+  Enemy::Enemy(int x, int y, const EntityData& data, const CollidesList& ground, Player* player, SDL_Renderer* r)
 		: Entity(x, y, 100, 25, data, ground, r), player{ player }, targetSpotted{ false }
 	{
-		int w = data->width;
-		int h = data->height;
-		states[States::Attack] = new EnemyAttackState(this, w, h, &data->attack, data->type, r);
-		states[States::Death] = new EnemyDeathState(this, w, h, &data->death, data->type, r);
-		states[States::Hurt] = new EnemyHurtState(this, w, h, &data->hurt, data->type, r);
-		states[States::Idle] = new EnemyIdleState(this, w, h, &data->idle, data->type, r);
-		states[States::Jump] = new EnemyJumpState(this, w, h, &data->jump, data->type, r);
-		states[States::Run] = new EnemyRunState(this, w, h, &data->run, data->type, r);
+		int w = data.width;
+		int h = data.height;
+		states[States::Attack] = new EnemyAttackState(this, w, h, data.attack, data.type, r);
+		states[States::Death] = new EnemyDeathState(this, w, h, data.death, data.type, r);
+		states[States::Hurt] = new EnemyHurtState(this, w, h, data.hurt, data.type, r);
+		states[States::Idle] = new EnemyIdleState(this, w, h, data.idle, data.type, r);
+		states[States::Jump] = new EnemyJumpState(this, w, h, data.jump, data.type, r);
+		states[States::Run] = new EnemyRunState(this, w, h, data.run, data.type, r);
 	}
 
 	Enemy::~Enemy() {

@@ -3,7 +3,8 @@
 
 namespace myGame {
 
-	CollisionInfo RightTriangle::checkCollision(const Rectangle& box) {
+	CollisionInfo RightTriangle::checkCollision(const Rectangle& box) const
+	{
 		if (box.y + box.height < y) return { false };
 		if (box.x > x + SIDE) return { false };
 
@@ -21,7 +22,7 @@ namespace myGame {
 
 		return{ true, x1,x2,y1,y2 };
 	}
-	CollisionInfo RightTriangle::checkCollision(const int _x, const int _y)
+	CollisionInfo RightTriangle::checkCollision(const int _x, const int _y) const
 	{
 		if (_y < y) return { false };
 		if (_x > x + SIDE) return { false };
@@ -40,7 +41,8 @@ namespace myGame {
 
 		return{ true, x1,x2,y1,y2 };
 	}
-	CollisionInfo LeftTriangle::checkCollision(const Rectangle& box) {
+	CollisionInfo LeftTriangle::checkCollision(const Rectangle& box) const
+	{
 		if (box.y + box.height < y) return { false };
 		if (box.x > x + SIDE) return { false };
 
@@ -57,7 +59,7 @@ namespace myGame {
 
 		return{ true, x1,x2,y1,y2 };
 	}
-	CollisionInfo LeftTriangle::checkCollision(const int _x, const int _y)
+	CollisionInfo LeftTriangle::checkCollision(const int _x, const int _y) const
 	{
 		if (_y < y) return { false };
 		if (_x > x + SIDE) return { false };
@@ -75,7 +77,8 @@ namespace myGame {
 
 		return{ true, x1,x2,y1,y2 };
 	}
-	CollisionInfo Rectangle::checkCollision(const Rectangle& box) {
+	CollisionInfo Rectangle::checkCollision(const Rectangle& box) const
+	{
 		int x1 = box.x + box.width - x;
 		int x2 = box.x - x - width;
 		if (x1 < 0 || x2 > 0) {
@@ -95,7 +98,7 @@ namespace myGame {
 		return { true, -x1,-x2,-y1,-y2 };
 	}
 
-	CollisionInfo Rectangle::checkCollision(const int _x, const int _y)
+	CollisionInfo Rectangle::checkCollision(const int _x, const int _y) const
 	{
 		int x1 = _x - x;
 		int x2 = _x - x - width;

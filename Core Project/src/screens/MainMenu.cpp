@@ -4,15 +4,15 @@
 #include "../common/TextureLoader.h"
 
 namespace myGame {
-	MainMenu::MainMenu(Game* game, Data* data, SDL_Renderer* r)
+	MainMenu::MainMenu(Game* game, const Data& data, SDL_Renderer* r)
 		: Screen(game, data, r), play{ 0,0,0,0 }, exit{ 0,0,0,0 } {
-		playButtonTexture = loadTexture(renderer, data->menu.playButPath);
-		exitButtonTexture = loadTexture(renderer, data->menu.exitButPath);
+		playButtonTexture = loadTexture(renderer, data.menu.playButPath);
+		exitButtonTexture = loadTexture(renderer, data.menu.exitButPath);
 
-		play.w = data->menu.width * 10;
-		exit.w = data->menu.width * 10;
-		play.h = data->menu.height * 10;
-		exit.h = data->menu.height * 10;
+		play.w = data.menu.width * 10;
+		exit.w = data.menu.width * 10;
+		play.h = data.menu.height * 10;
+		exit.h = data.menu.height * 10;
 
 		play.x = game->CAMERA_WIDTH / 2 - play.w / 2;
 		play.y = game->CAMERA_HEIGHT / 2 - play.h / 2 - 100;

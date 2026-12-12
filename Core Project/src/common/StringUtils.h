@@ -11,6 +11,7 @@ using std::string, std::vector, std::queue;
 namespace myGame {
 	static string trim(const std::string& source) {
 		std::string s(source);
+		if (s.empty()) return s;
 		s.erase(0, s.find_first_not_of(" \n\r\t"));
 		s.erase(s.find_last_not_of(" \n\r\t") + 1);
 		return s;

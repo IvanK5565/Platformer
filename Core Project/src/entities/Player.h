@@ -3,9 +3,9 @@
 
 namespace myGame {
 	class Player : public Entity {
-		vector<Entity*>& enemies;
+		const EnemyList& enemies;
 	public:
-		Player(int x, int y, EntityData* data, vector<Collide*>& ground, vector<Entity*>& enemies, SDL_Renderer* r);
+		Player(int x, int y, const EntityData& data, const CollidesList& ground, const EnemyList& enemies, SDL_Renderer* r);
 		virtual ~Player();
 
 		virtual void attack() override;

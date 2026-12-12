@@ -88,7 +88,7 @@ namespace myGame {
 	}
 	void Game::loadMainMenu()
 	{
-		screen = new MainMenu(this, &data, renderer);
+		screen = new MainMenu(this, data, renderer);
 	}
 	void Game::setNewScreen(Screen* scr)
 	{

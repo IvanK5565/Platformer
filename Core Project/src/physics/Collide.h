@@ -2,9 +2,10 @@
 #include "Enums.h"
 #include "Camera.h"
 #include <SDL.h>
+#include <memory>
+#include <vector>
 
 namespace myGame {
-
 	class Entity;
 	class Rectangle;
 
@@ -41,11 +42,14 @@ namespace myGame {
 		Collide(int x, int y) : x(x), y(y) {}
 		void setPos(int, int);
 		virtual ~Collide() {}
-		virtual CollisionInfo checkCollision(const Rectangle&) = 0;
-		virtual CollisionInfo checkCollision(const int _x, const int _y) = 0;
+		virtual CollisionInfo checkCollision(const Rectangle&) const = 0;
+		virtual CollisionInfo checkCollision(const int _x, const int _y) const = 0;
 		virtual void drawBorder(SDL_Renderer*, Camera&) = 0;
 		virtual CollideType getType() = 0;
 	};
+	
+	using CollidesList = std::vector<std::unique_ptr<Collide>>;
+
 		//    ..#
 		//    .##
 		//    ###
@@ -54,8 +58,8 @@ namespace myGame {
 		static const int SIDE = 32;
 		RightTriangle(int _x, int _y) : Collide(_x, _y) {}
 		virtual ~RightTriangle() {}
-		virtual CollisionInfo checkCollision(const Rectangle&) override;
-		virtual CollisionInfo checkCollision(const int _x, const int _y) override;
+		virtual CollisionInfo checkCollision(const Rectangle&) const override;
+		virtual CollisionInfo checkCollision(const int _x, const int _y) const override;
 		virtual void drawBorder(SDL_Renderer*, Camera&) override;
 		virtual CollideType getType() override;
 	};
@@ -67,8 +71,8 @@ namespace myGame {
 		static const int SIDE = 32;
 		LeftTriangle(int _x, int _y) : Collide(_x, _y) {}
 		virtual ~LeftTriangle() {}
-		virtual CollisionInfo checkCollision(const Rectangle&) override;
-		virtual CollisionInfo checkCollision(const int _x, const int _y) override;
+		virtual CollisionInfo checkCollision(const Rectangle&) const override;
+		virtual CollisionInfo checkCollision(const int _x, const int _y) const override;
 		virtual void drawBorder(SDL_Renderer*, Camera&) override;
 		virtual CollideType getType() override;
 	};
@@ -79,8 +83,8 @@ namespace myGame {
 		Rectangle(int x, int y, int w, int h) : Collide(x, y), width{ w }, height{ h } {}
 		Rectangle(SDL_Rect rect) : Collide(rect.x, rect.y), width(rect.w), height(rect.h) {}
 		virtual ~Rectangle() {}
-		virtual CollisionInfo checkCollision(const Rectangle&) override;
-		virtual CollisionInfo checkCollision(const int _x, const int _y) override;
+		virtual CollisionInfo checkCollision(const Rectangle&) const override;
+		virtual CollisionInfo checkCollision(const int _x, const int _y) const override;
 		virtual void drawBorder(SDL_Renderer*, Camera&) override;
 		virtual CollideType getType() override;
 		SDL_Rect getRect() {

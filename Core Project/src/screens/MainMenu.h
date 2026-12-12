@@ -23,7 +23,7 @@ namespace myGame {
 		bool mPressed;
 		
 	public:
-		MainMenu(Game* game, Data* data, SDL_Renderer* r);
+		MainMenu(Game* game, const Data& data, SDL_Renderer* r);
 		virtual ~MainMenu() {}
 		virtual void render(Camera&, SDL_Renderer*) override;
 		virtual void act(Uint32) override;

@@ -1,18 +1,16 @@
 #include "Entity.h"
 
 namespace myGame {
-	Entity::Entity(int x, int y, int health, int damage, EntityData* data, vector<Collide*>& walls, SDL_Renderer* r) :
+	Entity::Entity(int x, int y, int health, int damage, const EntityData& data, const CollidesList& walls, SDL_Renderer* r) :
 		x{ (float)x }, y{ (float)y }, health{ health }, damage{ damage }, walls{ walls }, currentState{ States::Idle },
-		hitBox{ x - data->hitW / 2, y - data->hitH,data->hitW,data->hitH }, attackBox{ x, y - hitBox.height / 2 - attackBox.height / 2,data->attackW,data->attackH },
+		hitBox{ x - data.hitW / 2, y - data.hitH, data.hitW, data.hitH }, attackBox{ x, y - hitBox.height / 2 - attackBox.height / 2, data.attackW, data.attackH },
 		lookDir{ Direction::Right }, hurtDir{ Direction::Left }, speedY{ 0 }
 	{
-		int w = data->width;
-		int h = data->height;
+		int w = data.width;
+		int h = data.height;
 	}
-	Entity::~Entity()
-	{
 
-	}
+	Entity::~Entity() {}
 
 	float Entity::getX() const {
 		return x;
@@ -86,15 +84,19 @@ namespace myGame {
 	}
 	bool Entity::onGround()
 	{
-		for (Collide* wall : walls) {
-			if (wall->checkCollision(x - hitBox.width / 2 + 1, y + 1) || wall->checkCollision(x + hitBox.width / 2 - 1, y + 1))
+		for (const auto& wall : walls) {
+			const int left = static_cast<int>(x - hitBox.width / 2 + 1);
+			const int right = static_cast<int>(x + hitBox.width / 2 - 1);
+			const int below = static_cast<int>(y + 1.0f);
+
+			if (wall->checkCollision(left, below) || wall->checkCollision(right, below))
 				return true;
 		}
 		return false;
 	}
 	void Entity::collissionUpdate()
 	{
-		for (Collide* wall : walls) {
+		for (const auto& wall : walls) {
 			if (CollisionInfo info = wall->checkCollision(getHitBox())) {
 				int _x = std::abs(info.x1) < std::abs(info.x2) ? info.x1 : info.x2;
 				int _y = std::abs(info.y1) < std::abs(info.y2) ? info.y1 : info.y2;

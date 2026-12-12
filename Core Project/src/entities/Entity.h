@@ -1,8 +1,11 @@
 #pragma once
 #include "Drawable.h"
 #include "Enums.h"
+#include <memory>
 
 namespace myGame {
+	using EnemyList = std::vector<std::unique_ptr<Entity>>;
+
 	class Entity : public Drawable {
 	protected:
 		float x, y;
@@ -14,7 +17,7 @@ namespace myGame {
 		map<States, State*> states;
 		States currentState;
 		//collides
-		vector<Collide*>& walls;
+		const CollidesList& walls;
 
 		Rectangle hitBox;
 		Rectangle attackBox;
@@ -23,7 +26,7 @@ namespace myGame {
 		static const int GRAVITY = 600;
 		static const int MAXSPEEDY = 200;
 		static const int MAXSPEEDX = 200;
-		Entity(int, int, int, int, EntityData*, vector<Collide*>&, SDL_Renderer*);
+		Entity(int, int, int, int, const EntityData&, const CollidesList&, SDL_Renderer*);
 		virtual ~Entity();
 
 		float getX() const;
